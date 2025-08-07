@@ -1,0 +1,146 @@
+%%[
+    SET @rows = LookupRows("Teste", "Status", "Ativo")
+    SET @rowCount = RowCount(@rows)
+]%%
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard de Disparos</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- DataTables -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
+    <style>
+        body.light {
+            background-color: #ffffff;
+            color: #000000;
+        }
+        body.dark {
+            background-color: #121212;
+            color: #ffffff;
+        }
+        .container {
+            padding: 20px;
+        }
+        button {
+            margin-right: 10px;
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="light">
+    <div class="container">
+        <h2>Relatório de Disparos</h2>
+        <!-- Botões -->
+        <button onclick="reprocessar()">🔁 Reprocessar</button>
+        <button onclick="alternarTema()">🌓 Trocar Tema</button>
+        <button onclick="exportarCSV()">📁 Exportar CSV</button>
+        <br><br>
+        <table id="tabelaDisparos" class="display">
+            <thead>
+                <tr>
+                    <th>Tipo de produto</th>
+                    <th>Segmento negócio</th>
+                    <th>Segmento orçamento</th>
+                    <th>Data de disparo</th>
+                    <th>Comunicação</th>
+                    <th>Canal</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Os dados serão inseridos via JS -->
+            </tbody>
+        </table>
+    </div>
+    <script src="js/tabela.js"></script>
+    <script>
+        const dadosMockados = [
+            {
+                produto: "Seguro Vida",
+                segmento: "Varejo",
+                orcamento: "Orçamento A",
+                data: "01/08/2025",
+                comunicacao: "Campanha Inverno",
+                canal: "Email"
+            },
+            {
+                produto: "Consórcio",
+                segmento: "Empresarial",
+                orcamento: "Orçamento B",
+                data: "02/08/2025",
+                comunicacao: "Promoção Consórcio",
+                canal: "SMS"
+            },
+            {
+                produto: "Previdência",
+                segmento: "Varejo",
+                orcamento: "Orçamento C",
+                data: "03/08/2025",
+                comunicacao: "Campanha Previdência",
+                canal: "WhatsApp"
+            }
+        ];
+
+        function preencherTabela() {
+            const tbody = document.querySelector("#tabelaDisparos tbody");
+            tbody.innerHTML = "";
+            dadosMockados.forEach(linha => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${linha.produto}</td>
+                        <td>${linha.segmento}</td>
+                        <td>${linha.orcamento}</td>
+                        <td>${linha.data}</td>
+                        <td>${linha.comunicacao}</td>
+                        <td>${linha.canal}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function reprocessar() {
+            alert('Reprocessamento simulado!');
+            location.reload();
+        }
+
+        function alternarTema() {
+            const body = document.body;
+            body.classList.toggle('dark');
+            body.classList.toggle('light');
+        }
+
+        function exportarCSV() {
+            let tabela = document.getElementById('tabelaDisparos');
+            let linhas = tabela.querySelectorAll('tr');
+            let csv = [];
+            for (let linha of linhas) {
+                let dados = linha.querySelectorAll('td, th');
+                let linhaCSV = [];
+                for (let dado of dados) {
+                    linhaCSV.push(`"${dado.innerText}"`);
+                }
+                csv.push(linhaCSV.join(','));
+            }
+            let blob = new Blob([csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            let link = document.createElement('a');
+            link.setAttribute('href', URL.createObjectURL(blob));
+            link.setAttribute('download', 'disparos.csv');
+            link.click();
+        }
+
+        // Inicializa a tabela e DataTable
+        $(document).ready(function () {
+            preencherTabela();
+            $('#tabelaDisparos').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/pt-BR.json'
+                }
+            });
+        });
+    </script>
+</body>
+</html>
